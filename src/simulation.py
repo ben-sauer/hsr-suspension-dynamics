@@ -7,9 +7,9 @@ Usage:
 Author: Benjamin Sauer
 
 Date:
-    January 11th, 2026
+    January 11th, 2026 - (Completed 11/8/2026)
 
-Status: IN PROGRESS
+Status: Completed
 
 """
 
@@ -74,7 +74,7 @@ U = rough_input(time, start, stop)
 #             ODE-Solver
 # =====================================
 
-def rk4_step(f, t, x, dt): # Source - ChatGPT
+def rk4_step(f, t, x, dt): # Source - ChatGPT for rk4_step.
     k1 = f(t, x)
     k2 = f(t + 0.5*dt, x + 0.5*dt*k1)
     k3 = f(t + 0.5*dt, x + 0.5*dt*k2)
@@ -171,15 +171,16 @@ print(f"RMS Suspension Travel: {ds_rms:.4f} m")
 # =====================================
 
 plt.figure(figsize=(12,9))
-# plt.plot(t,x[:, 0], color='blue',linewidth = 3, label='Carbody Bounce')
+plt.plot(t,x[:, 0], color='blue',linewidth = 3, label='Carbody Bounce')
 # plt.plot(t,x[:, 1], color='green',linewidth = 3, label='Carbody Roll')
 # plt.plot(t,x[:, 2], color='orange',linewidth = 3, label='Carbody Pitch')
 # plt.plot(t,((x[:, 0] + b_1 * x[:, 2]) - x[:, 3]), color='red', linewidth = 3, label = 'Front Suspension Travel')
 # plt.plot(t,q_ddot[:, 0], color='yellow',linewidth = 3, label='Carbody Bounce Acceleration')
-plt.plot(time,x[:,0], color='purple', linewidth = 3, label = 'Carbody Bounce Acceleration - Skyhook')
+# plt.plot(time,x[:,0], color='purple', linewidth = 3, label = 'Carbody Bounce Acceleration - Skyhook')
 plt.title("Railcar Response")
 plt.xlabel("Time [s]")
 plt.ylabel("Y - Meters or Radians")
 plt.legend()
 plt.grid()
+plt.savefig('figures/no_control_bounce_accel.png')
 plt.show()
