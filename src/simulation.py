@@ -127,30 +127,30 @@ t, y, x = sig.lsim(sys, U, time)
 #        RMS-Acceleration
 # ===============================
 
-# Solve for Vertical Acceleration
-q = x[:, 0:7]
-q_dot = x[:, 7:14]
+# # Solve for Vertical Acceleration
+# q = x[:, 0:7]
+# q_dot = x[:, 7:14]
 
-x_dot = x @ A.T + U @ B.T
-q_ddot = x_dot[:, 7:14]
-a_z = q_ddot[:, 0]  
+# x_dot = x @ A.T + U @ B.T
+# q_ddot = x_dot[:, 7:14]
+# a_z = q_ddot[:, 0]  
 
-# Solve for Front Right Suspension Travel
-ds = (x[:, 0] + l_R * x[:, 1] + b_1 * x[:, 2]) - x[:, 3]
-
-
-# Solve for RMS Vertical Acceleration
-t0 = int(0.3 * steps)
-az_ss = a_z[t0:] # Start calculations after vibrations achieved steady state
-ds_ss = ds[t0:]
-
-az_rms = np.sqrt((1 / len(az_ss)) * np.mean(az_ss**2))
-ds_rms = np.sqrt((1 / len(ds_ss)) * np.mean(ds_ss**2))
+# # Solve for Front Right Suspension Travel
+# ds = (x[:, 0] + l_R * x[:, 1] + b_1 * x[:, 2]) - x[:, 3]
 
 
-# Print RMS Acceleration and Suspension Travel
-print(f"RMS Carbody Vertical Acceleration: {az_rms:.4f} m/s²")
-print(f"RMS Suspension Travel: {ds_rms:.4f} m")
+# # Solve for RMS Vertical Acceleration
+# t0 = int(0.3 * steps)
+# az_ss = a_z[t0:] # Start calculations after vibrations achieved steady state
+# ds_ss = ds[t0:]
+
+# az_rms = np.sqrt((1 / len(az_ss)) * np.mean(az_ss**2))
+# ds_rms = np.sqrt((1 / len(ds_ss)) * np.mean(ds_ss**2))
+
+
+# # Print RMS Acceleration and Suspension Travel
+# print(f"RMS Carbody Vertical Acceleration: {az_rms:.4f} m/s²")
+# print(f"RMS Suspension Travel: {ds_rms:.4f} m")
 
 
 
