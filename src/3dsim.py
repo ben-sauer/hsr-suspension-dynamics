@@ -71,7 +71,7 @@ wheel_bl = make_wheel(vec(-7,-1.15,-0.8))
 player = sphere(radius = 0.2,  # Ball is an object of class sphere
               color = vec(0.8, 0.5, 0.0))
 player.mass = player.radius**2
-player.pos = vec(4,5,4)
+player.pos = vec(-6,6,0)
 player.vel = vec(0,0,0)                 # This is its initial velocity
 print(str(player.pos))
 
@@ -89,7 +89,7 @@ def check_keys():
 
     keys = keysdown()
 
-    amount = 0.25 # acceleration amount with keypress
+    amount = 0.15 # acceleration amount with keypress
     max_vel = 6
     camera_vec = norm(vec(scene.forward.x,0,scene.forward.z))
     right_vec = norm(cross(camera_vec, scene.up))
@@ -136,9 +136,35 @@ def floor_collide(ball):
     return onGround
 
 
-# def roof_collide(ball):
-#     """Handle dynamic collision with shaking roof and input object
-#     """
+def roof_collide(ball, vy, dt):
+    """Handle dynamic collision with shaking roof and input object
+    """
+    normal = norm(railcar.up)
+    rail_s0 = railcar.pos
+
+    # Get y of shadow on roof
+    EXTRA_RAILCAR_HEIGHT = 1.2
+    local_y_roof = rail_s0.y - (normal.x * (ball.pos.x-rail_s0.x) + normal.z * (ball.pos.z-rail_s0.z)) / normal.y
+    local_y_surface = local_y_roof + EXTRA_RAILCAR_HEIGHT + ball.radius
+
+    # Check if contacting
+    if ball.pos.y < local_y_surface and ball.vel.y < vy:
+
+        ball.pos.y = local_y_surface # reset to avoid spamming collisions.
+
+        # Find projection of graity and effect on velocity
+        slope = (5/7) * (GRAVITY - dot(GRAVITY,normal) * normal)
+        ball.vel += 4 * slope * dt # multiply by 4 for exagerrated effect
+
+        # aligning current velocity with sloope and shake so ball doesn't shake
+        ball.vel -= dot(ball.vel, normal) * normal
+        ball.vel.y += vy
+
+        # friction
+        ball.vel = (1-FRICTION)*ball.vel
+
+    else:
+        ball.vel += GRAVITY * dt
 
 
 # Ball Collide
@@ -166,9 +192,9 @@ def ball_collide(ball1,ball2):
 
 # Constants
 RATE = 60
-SCALE = 30
-GRAVITY = 9.8
+SCALE = 60
 FRICTION = 0.1 #Value from 0-1
+GRAVITY = vec(0,-9.8,0)
 dt = 1.0/(1.0*RATE)
 soln_dt = (stop-start)/steps
 t = 0
@@ -212,16 +238,19 @@ while True:
     # Objects
     ball1.pos = ball1.pos + ball1.vel * dt
 
+    # Roof Collision
+    roof_collide(player, x[i,7],dt)
+
     # Floor Collisions
-    player.onGround = floor_collide(player)
-    if not player.onGround:
-        player.vel = player.vel - vec(0,GRAVITY*dt,0)
-    else:
-        player.vel = (1-FRICTION)*player.vel
+    # player.onGround = floor_collide(player)
+    # if not player.onGround:
+    #     player.vel = player.vel - vec(0,GRAVITY*dt,0)
+    # else:
+    #     player.vel = (1-FRICTION)*player.vel
 
     ball1.onGround = floor_collide(ball1)
     if not ball1.onGround:
-        ball1.vel = ball1.vel - vec(0,GRAVITY*dt,0)
+        ball1.vel = ball1.vel + GRAVITY
 
     # Ball Collisions
     distance = mag(ball1.pos - player.pos)
