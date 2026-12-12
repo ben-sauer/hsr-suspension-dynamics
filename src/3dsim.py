@@ -26,7 +26,7 @@ ground = box(size = vec(400, 3, 400),
              color = .4*vec(1,1,1)) # Grey
 
 def make_ball(starting_position):
-    ball = sphere(radius = 1,
+    ball = sphere(radius = 0.3,
                 color = vec(0.3, 0.5, 0.8))
     ball.pos = starting_position
     ball.mass = player.radius**2
@@ -35,12 +35,14 @@ def make_ball(starting_position):
     return ball
 
 ### Railcar
+WIDTH = 2.1
+LENGTH = 18
 
-base = box(size = vec(18, 2, 2.1),
+base = box(size = vec(LENGTH, 2, WIDTH),
             pos = vec(0,1.15,0),
             color = .95*vec(1,0.35,0.2)) # Red
 
-bogie_box = box(size = vec(18.2, 0.5, 2),
+bogie_box = box(size = vec(LENGTH+0.2, 0.5, WIDTH-0.1),
             pos = vec(0,0,0),
             color = .25*vec(1,0.75,0.6)) # Brown
 
@@ -77,13 +79,13 @@ print(str(player.pos))
 
 
 # Create interactable balls
-ball1 = make_ball(vec(7,6,7))
+ball1 = make_ball(vec(4,6,0.2))
 print(str(ball1.pos))
 
 # +++ Start of EVENT-HANDLING section--separate functions for
 #                                keypresses and mouse clicks...
 
-def check_keys():
+def check_keys(onGround = False):
     """This function will be called repetivively in while loop so 
     that we dont have input delay like when using usual windows input"""
 
@@ -109,6 +111,9 @@ def check_keys():
     if any(k in keys for k in ['r', 'R']):
         player.vel = vec(0, 1, 0) # Reset! via R
         player.pos = vec(0, 9, 0)
+    if ' ' in keys and onGround:
+        player.pos += vec(0,0.05,0) # Avoid collision trouble on next check
+        player.vel += vec(0,6,0)
 
 def click_fun(event):
     """This function is called each time the mouse is clicked."""
@@ -162,9 +167,10 @@ def roof_collide(ball, vy, dt):
 
         # friction
         ball.vel = (1-FRICTION)*ball.vel
-
+        return True
     else:
         ball.vel += GRAVITY * dt
+        return False
 
 
 # Ball Collide
@@ -204,13 +210,14 @@ base_forward = vec(1,0,0) # Defining default pitch axis
 i = 0
 scene.range = 3.5
 scene.forward = vec(4,-2,0)
+player.onGround = False
 
 ### Loop
 while True:
     rate(RATE)
 
     # Check Keys being pressed
-    check_keys()
+    check_keys(player.onGround)
 
     # Active Camera
     scene.center = player.pos
@@ -239,7 +246,8 @@ while True:
     ball1.pos = ball1.pos + ball1.vel * dt
 
     # Roof Collision
-    roof_collide(player, x[i,7],dt)
+    player.onGround = roof_collide(player, x[i,7],dt)
+    roof_collide(ball1,x[i,7],dt)
 
     # Floor Collisions
     # player.onGround = floor_collide(player)
@@ -248,9 +256,9 @@ while True:
     # else:
     #     player.vel = (1-FRICTION)*player.vel
 
-    ball1.onGround = floor_collide(ball1)
-    if not ball1.onGround:
-        ball1.vel = ball1.vel + GRAVITY
+    # ball1.onGround = floor_collide(ball1)
+    # if not ball1.onGround:
+    #     ball1.vel = ball1.vel + GRAVITY
 
     # Ball Collisions
     distance = mag(ball1.pos - player.pos)
