@@ -6,7 +6,7 @@
 from vpython import *
 
 # import solution data from simulation.py
-from simulation import x, start, steps, stop
+# from simulation import x, start, steps, stop
 
 # Initial Parameters
 scene.background = 0.97*vec(0.15, 0.7, 1)    # Light gray (0.8 out of 1.0)
@@ -157,7 +157,7 @@ RATE = 60
 SCALE = 30
 GRAVITY = 9.8
 dt = 1.0/(1.0*RATE)
-soln_dt = (stop-start)/steps
+# soln_dt = (stop-start)/steps
 t = 0
 # railcar.rotate(axis=vec(1,0,0), angle=pi/4)
 base_up = vec(0,1,0) # Defining default roll axis
@@ -168,19 +168,19 @@ i = 0
 while True:
     rate(RATE)
 
-    z = x[i,0] # bounce
-    phi = x[i,1] # Roll
-    theta = x[i,2] # Pitch
+    # z = x[i,0] # bounce
+    # phi = x[i,1] # Roll
+    # theta = x[i,2] # Pitch
 
     # Get time index from solution
-    i = round(t / soln_dt)
+    # i = round(t / soln_dt)
     # print('phi = ' + str(phi))
     # print('i = ' + str(i))
 
     # Carbody Response
-    railcar.pos = SCALE*vec(0,z,0) # Carbody Bounce
-    railcar.up = base_up.rotate(axis = vec(1,0,0), angle = SCALE*phi) # Carbody Roll
-    railcar.axis = base_forward.rotate(axis = vec(0,0,1), angle = SCALE*theta) # Carbody Pitch
+    # railcar.pos = SCALE*vec(0,z,0) # Carbody Bounce
+    # railcar.up = base_up.rotate(axis = vec(1,0,0), angle = SCALE*phi) # Carbody Roll
+    # railcar.axis = base_forward.rotate(axis = vec(0,0,1), angle = SCALE*theta) # Carbody Pitch
 
     # Dynamic Response
     player.pos = player.pos + player.vel * dt
